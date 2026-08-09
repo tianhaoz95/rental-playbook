@@ -341,3 +341,109 @@ footer.site-footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid 
   .disclaimer-banner strong { color: #f0dcae; }
   .test-tag { background: #232b28; }
 }
+
+/* ================= Motion & data visualization ================= */
+
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: page-in .5s ease both; }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Scroll-reveal: elements start hidden, app.js flips .in-view via IntersectionObserver */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Comparison bar chart (data-driven, animates fill on reveal) ---------- */
+.chart { margin: 22px 0; }
+.chart-caption { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 12px; }
+.chart-row { margin-bottom: 14px; }
+.chart-row-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; gap: 10px; }
+.chart-row-label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.chart-row-value { font-size: 13.5px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-track { background: var(--border); border-radius: 7px; height: 22px; overflow: visible; position: relative; }
+.chart-threshold {
+  position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--ink); z-index: 2;
+}
+.chart-threshold-label {
+  position: absolute; top: -20px; transform: translateX(-50%); font-size: 10.5px; font-weight: 700;
+  color: var(--ink); white-space: nowrap;
+}
+.chart-fill {
+  height: 100%; width: 0%; border-radius: 7px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width 1.1s cubic-bezier(.16,.8,.28,1);
+}
+.chart-fill.muted { background: var(--ink-soft); }
+.chart-fill.red { background: linear-gradient(90deg, var(--red), var(--gold)); }
+.chart-row.in-view .chart-fill { width: var(--target, 0%); }
+
+/* ---------- Count-up stat ---------- */
+.stat-big {
+  font-size: 2rem; font-weight: 800; color: var(--accent-strong);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+.stat-row { display: flex; gap: 28px; flex-wrap: wrap; margin: 18px 0 22px; }
+.stat-block { flex: 1; min-width: 160px; }
+.stat-label { font-size: 12.5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
+
+/* ---------- Inline SVG diagram container ---------- */
+.diagram { margin: 24px 0; padding: 18px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 480px; }
+.diagram-caption { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; text-align: center; }
+.diagram text { font-family: var(--font); fill: var(--ink); }
+.diagram .dim { fill: var(--ink-soft); }
+.diagram .accent-fill { fill: var(--accent); }
+.diagram .gold-fill { fill: var(--gold); }
+.diagram .red-fill { fill: var(--red); }
+.diagram .blue-fill { fill: var(--blue); }
+.diagram .accent-stroke { stroke: var(--accent); }
+.diagram .card-fill { fill: var(--bg-elevated); stroke: var(--border); }
+.diagram .track-fill { fill: var(--border); }
+.diagram .arrow { stroke: var(--ink-soft); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--ink-soft); }
+
+/* HTML boxes rendered inside SVG via <foreignObject>, for reliable text wrapping */
+.diagram-box {
+  background: var(--bg-elevated); border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; font-size: 12.5px; line-height: 1.32; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: 100%; height: 100%; box-sizing: border-box; color: var(--ink); font-family: var(--font);
+}
+.diagram-box strong { display: block; font-size: 12.5px; }
+.diagram-box.accent { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.diagram-box.warn { background: var(--red-soft); border-color: var(--red); }
+.diagram-box.gold { background: var(--gold-soft); border-color: var(--gold); }
+.diagram-box.result { background: var(--sidebar-bg); color: #fff; border-color: var(--sidebar-bg); font-weight: 700; }
+.diagram .flow-path {
+  stroke: var(--accent); stroke-width: 2.5; fill: none;
+  stroke-dasharray: 6 6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diagram.animated .flow-path { animation: dash-flow 18s linear infinite; }
+  @keyframes dash-flow { to { stroke-dashoffset: -240; } }
+}
+
+/* ---------- Horizontal phase timeline ---------- */
+.timeline-rail { margin: 24px 0; overflow-x: auto; }
+.timeline-track { display: flex; gap: 0; min-width: 720px; position: relative; padding-top: 6px; }
+.timeline-track::before {
+  content: ""; position: absolute; top: 21px; left: 20px; right: 20px; height: 2px; background: var(--border);
+}
+.timeline-step { flex: 1; text-align: center; position: relative; padding: 0 6px; }
+.timeline-dot {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+  margin: 0 auto 10px; position: relative; z-index: 1; box-shadow: 0 0 0 4px var(--bg-elevated);
+}
+.timeline-label { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.timeline-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }

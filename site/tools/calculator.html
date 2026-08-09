@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <title>Tax Savings Calculator | The Rental Loophole</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -75,6 +76,34 @@
       </div>
     </div>
 
+    <div class="chart">
+      <div class="chart-caption">Purchase price breakdown (updates live as you change the inputs above)</div>
+      <div class="chart-row in-view" id="row-land">
+        <div class="chart-row-head"><span class="chart-row-label">Land (not depreciable)</span><span class="chart-row-value" id="bar-land-val">–</span></div>
+        <div class="chart-track"><div class="chart-fill muted" id="bar-land"></div></div>
+      </div>
+      <div class="chart-row in-view" id="row-nonreclass">
+        <div class="chart-row-head"><span class="chart-row-label">Building basis staying on 27.5-yr schedule</span><span class="chart-row-value" id="bar-nonreclass-val">–</span></div>
+        <div class="chart-track"><div class="chart-fill" id="bar-nonreclass"></div></div>
+      </div>
+      <div class="chart-row in-view" id="row-reclass">
+        <div class="chart-row-head"><span class="chart-row-label">Reclassified — 100% bonus-eligible this year</span><span class="chart-row-value" id="bar-reclass-val">–</span></div>
+        <div class="chart-track"><div class="chart-fill red" id="bar-reclass"></div></div>
+      </div>
+    </div>
+
+    <div class="chart">
+      <div class="chart-caption">Why it's a loss: operating income vs. total Year 1 depreciation deducted (scaled to the larger of the two)</div>
+      <div class="chart-row in-view" id="row-noi">
+        <div class="chart-row-head"><span class="chart-row-label">Net operating income before depreciation</span><span class="chart-row-value" id="bar-noi-val">–</span></div>
+        <div class="chart-track"><div class="chart-fill muted" id="bar-noi"></div></div>
+      </div>
+      <div class="chart-row in-view" id="row-dep">
+        <div class="chart-row-head"><span class="chart-row-label">Total Year 1 depreciation deducted</span><span class="chart-row-value" id="bar-dep-val">–</span></div>
+        <div class="chart-track"><div class="chart-fill red" id="bar-dep"></div></div>
+      </div>
+    </div>
+
     <div class="callout warning">
       <div class="callout-title">⚠️ What this calculator ignores</div>
       <p>Mid-month/mid-quarter placed-in-service proration, state tax conformity (many states decouple from federal bonus depreciation), the Net Investment Income Tax, AMT, QBI phase-outs, and bracket-by-bracket (rather than flat-rate) tax computation. It is meant to illustrate the <em>mechanism</em> from Modules 5–6, not to produce a filing-ready number.</p>
@@ -127,6 +156,25 @@
     $("out-total-dep").textContent = fmt(totalDep);
     $("out-net").textContent = (net < 0 ? "(" + fmt(Math.abs(net)) + ")" : fmt(net));
     $("out-savings").textContent = fmt(savings) + (qualifies ? "" : " (passive — suspended, not usable this year)");
+
+    // Live chart 1: purchase price breakdown
+    const nonReclass = Math.max(basis - reclass, 0);
+    setBar("land", land, price, fmt);
+    setBar("nonreclass", nonReclass, price, fmt);
+    setBar("reclass", reclass, price, fmt);
+
+    // Live chart 2: NOI vs total depreciation, scaled to the larger of the two
+    const barMax2 = Math.max(Math.abs(noi), totalDep, 1);
+    setBar("noi", Math.max(noi, 0), barMax2, fmt, noi < 0 ? "(" + fmt(Math.abs(noi)) + ")" : null);
+    setBar("dep", totalDep, barMax2, fmt);
+  }
+
+  function setBar(key, value, max, fmt, valueLabelOverride) {
+    const track = $("bar-" + key);
+    const label = $("bar-" + key + "-val");
+    const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+    if (track) track.style.width = pct.toFixed(1) + "%";
+    if (label) label.textContent = valueLabelOverride || fmt(value);
   }
 
   ["price", "landPct", "costSegPct", "bonusPct", "noi", "rate", "qualifies"].forEach((id) => {

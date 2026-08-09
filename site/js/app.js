@@ -141,6 +141,58 @@
     grid.innerHTML = html;
   }
 
+  /* Scroll-reveal for .reveal and .chart-row elements, plus count-up stats when they enter view. */
+  function wireScrollReveal() {
+    const revealTargets = document.querySelectorAll(".reveal, .chart-row");
+    const countTargets = document.querySelectorAll("[data-countup]");
+
+    if (!("IntersectionObserver" in window)) {
+      revealTargets.forEach((el) => el.classList.add("in-view"));
+      countTargets.forEach(runCountUp);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            if (entry.target.hasAttribute("data-countup")) runCountUp(entry.target);
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25, rootMargin: "0px 0px -40px 0px" }
+    );
+    revealTargets.forEach((el) => io.observe(el));
+    countTargets.forEach((el) => io.observe(el));
+  }
+
+  function runCountUp(el) {
+    const target = parseFloat(el.getAttribute("data-countup"));
+    if (isNaN(target)) return;
+    const prefix = el.getAttribute("data-prefix") || "";
+    const suffix = el.getAttribute("data-suffix") || "";
+    const decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
+    const duration = 1100;
+    const start = performance.now();
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) {
+      el.textContent = prefix + target.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      return;
+    }
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const value = target * eased;
+      el.textContent = prefix + value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     buildSidebar();
     buildProgressBar();
@@ -148,5 +200,6 @@
     wirePrevNext();
     wireSidebarToggle();
     buildOverviewGrid();
+    wireScrollReveal();
   });
 })();
