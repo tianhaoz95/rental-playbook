@@ -33,6 +33,8 @@ body {
   color: var(--ink);
   line-height: 1.6;
   font-size: 16px;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 a { color: var(--accent-strong); text-decoration: none; }
@@ -101,21 +103,27 @@ a:hover { text-decoration: underline; }
 }
 .nav-link.done .nav-check { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-#sidebar-toggle { display: none; }
-
 /* ---------- Main content ---------- */
 main { padding: 40px 48px 80px; max-width: 880px; }
 .topbar {
   display: none;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 10px 14px;
   background: var(--sidebar-bg);
   color: #fff;
   position: sticky;
   top: 0;
   z-index: 20;
 }
+#sidebar-toggle {
+  appearance: none; -webkit-appearance: none;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff;
+  width: 42px; height: 42px; min-width: 42px; border-radius: 9px; font-size: 19px; line-height: 1;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
+}
+#sidebar-toggle:active { background: rgba(255,255,255,0.18); }
+.topbar strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .eyebrow {
   text-transform: uppercase;
@@ -187,11 +195,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---------- Checklist ---------- */
 .checklist { list-style: none; padding: 0; margin: 16px 0; }
 .checklist li {
-  display: flex; gap: 10px; align-items: flex-start;
-  padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-  margin-bottom: 8px; background: var(--bg-elevated);
+  border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 8px; background: var(--bg-elevated); overflow: hidden;
 }
-.checklist input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+.checklist label {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 11px 12px; cursor: pointer; width: 100%;
+}
+.checklist input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
 
 /* ---------- Step numbers ---------- */
 .steps { counter-reset: step; list-style: none; padding: 0; margin: 20px 0; }
@@ -222,7 +233,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   padding: 14px 16px; margin-bottom: 12px; background: var(--bg-elevated);
 }
 .test-card.featured { border-color: var(--accent); background: var(--accent-soft); }
-.test-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.test-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 10px; }
 .test-card-head strong { font-size: 15px; }
 .test-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); background: #f0ece0; padding: 2px 8px; border-radius: 999px; }
 
@@ -285,13 +296,13 @@ footer.site-footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid 
 .calc-field { margin-bottom: 16px; }
 .calc-field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--ink-soft); }
 .calc-field input, .calc-field select {
-  width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-  font-size: 14.5px; font-family: var(--font); background: var(--bg-elevated); color: var(--ink);
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 16px; font-family: var(--font); background: var(--bg-elevated); color: var(--ink);
 }
 .calc-hint { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
 .calc-results { background: var(--sidebar-bg); color: #fff; border-radius: var(--radius); padding: 22px; position: sticky; top: 24px; align-self: start; }
 .calc-results h3 { color: #fff; margin-top: 0; }
-.calc-result-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.12); font-size: 14px; }
+.calc-result-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.12); font-size: 14px; }
 .calc-result-row:last-child { border-bottom: none; }
 .calc-result-row .label { color: var(--sidebar-text-dim); }
 .calc-result-row .value { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -306,14 +317,64 @@ footer.site-footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid 
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
   #sidebar {
-    position: fixed; left: 0; top: 0; width: 280px; z-index: 40;
+    position: fixed; left: 0; top: 0; width: 280px; max-width: 85vw; z-index: 40;
     transform: translateX(-100%); transition: transform .2s ease; box-shadow: 12px 0 40px rgba(0,0,0,0.3);
   }
   #sidebar.open { transform: translateX(0); }
   .topbar { display: flex; }
-  main { padding: 28px 20px 60px; }
+  main { padding: 24px 18px 56px; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.3rem; margin: 32px 0 12px; }
+  .lede { font-size: 1.05rem; }
   .calc-grid { grid-template-columns: 1fr; }
   .calc-results { position: static; }
+
+  /* Tap targets */
+  .nav-link { padding: 10px; font-size: 14px; }
+  .btn { padding: 12px 18px; min-height: 44px; }
+  .page-actions .btn { width: 100%; justify-content: center; }
+
+  /* Sidebar backdrop + body scroll lock, added dynamically by app.js */
+  #sidebar-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(8,12,10,0.55);
+    z-index: 39; opacity: 0; transition: opacity .2s ease;
+  }
+  body.sidebar-open { overflow: hidden; }
+  body.sidebar-open #sidebar-backdrop { display: block; opacity: 1; }
+
+  /* Pager: stack on narrow screens so long module titles don't get squeezed */
+  .pager { flex-direction: column; }
+  .pager a:last-child { text-align: left; }
+
+  /* Diagrams & timelines: momentum scroll + a visible scroll hint */
+  .diagram, .timeline-rail, .table-wrap, .formula { -webkit-overflow-scrolling: touch; }
+  .diagram svg { min-width: 420px; }
+  .diagram-box { font-size: 11.5px; padding: 7px 8px; }
+  .diagram::after, .timeline-rail::after {
+    content: "↔ scroll to see the full diagram";
+    display: block; text-align: center; font-size: 11px; color: var(--ink-soft);
+    margin-top: 6px; font-style: italic;
+  }
+}
+
+/* Below this width, phase timelines switch from a horizontal scroller to a vertical list — easier to read one-handed. */
+@media (max-width: 640px) {
+  .timeline-rail::after { content: none; }
+  .timeline-rail { overflow-x: visible; }
+  .timeline-track {
+    display: block !important; min-width: 0 !important; padding-top: 0;
+  }
+  .timeline-track::before { display: none; }
+  .timeline-step {
+    display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: start;
+    text-align: left; position: relative; padding: 0 0 20px 0; flex: none;
+  }
+  .timeline-step:not(:last-child)::after {
+    content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--border);
+  }
+  .timeline-dot { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .timeline-label { grid-column: 2; grid-row: 1; margin-top: 4px; }
+  .timeline-sub { grid-column: 2; grid-row: 2; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -367,7 +428,7 @@ footer.site-footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid 
 .chart { margin: 22px 0; }
 .chart-caption { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 12px; }
 .chart-row { margin-bottom: 14px; }
-.chart-row-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; gap: 10px; }
+.chart-row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: 5px; gap: 2px 10px; }
 .chart-row-label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
 .chart-row-value { font-size: 13.5px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chart-track { background: var(--border); border-radius: 7px; height: 22px; overflow: visible; position: relative; }

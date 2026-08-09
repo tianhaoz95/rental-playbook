@@ -111,11 +111,34 @@
     const toggle = document.getElementById("sidebar-toggle");
     const sidebar = document.getElementById("sidebar");
     if (!toggle || !sidebar) return;
-    toggle.addEventListener("click", () => sidebar.classList.toggle("open"));
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "sidebar-backdrop";
+    document.body.appendChild(backdrop);
+
+    function openSidebar() {
+      sidebar.classList.add("open");
+      document.body.classList.add("sidebar-open");
+    }
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      document.body.classList.remove("sidebar-open");
+    }
+
+    toggle.addEventListener("click", () => {
+      if (sidebar.classList.contains("open")) closeSidebar(); else openSidebar();
+    });
+    backdrop.addEventListener("click", closeSidebar);
     document.addEventListener("click", (e) => {
       if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target !== toggle) {
-        sidebar.classList.remove("open");
+        closeSidebar();
       }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSidebar();
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) closeSidebar();
     });
   }
 
