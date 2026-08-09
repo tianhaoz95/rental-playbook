@@ -29,7 +29,7 @@
     const progress = loadProgress();
     let html = `<div class="brand">
         <a href="${root}index.html" class="brand-link">
-          <span class="brand-mark">RL</span>
+          <span class="brand-mark"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="512" height="512" fill="#b8863b"/><path d="M256,118 L412,258 L412,404 L100,404 L100,258 Z" fill="#23180a"/><circle cx="256" cy="336" r="60" fill="#b8863b"/></svg></span>
           <span class="brand-text">${STR_COURSE.title}</span>
         </a>
       </div>`;

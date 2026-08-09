@@ -60,14 +60,12 @@ a:hover { text-decoration: underline; }
 .brand-link { display: flex; align-items: center; gap: 10px; color: #fff; }
 .brand-link:hover { text-decoration: none; }
 .brand-mark {
-  background: var(--gold);
-  color: #23180a;
-  font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  padding: 4px 7px;
-  border-radius: 6px;
+  width: 30px; height: 30px; flex: none;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
 }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
 .brand-text { font-weight: 700; font-size: 15px; }
 
 .nav-section { margin: 18px 0; padding: 0 12px; }
