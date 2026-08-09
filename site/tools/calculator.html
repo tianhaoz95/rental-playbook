@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax Savings Calculator | The Rental Loophole</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../" data-page-id="calc">
+<div class="topbar"><button id="sidebar-toggle" aria-label="Toggle menu">☰</button><strong>The Rental Loophole</strong></div>
+<div class="layout">
+  <nav id="sidebar"><div id="course-nav"></div></nav>
+  <main>
+    <p class="eyebrow">Part 2 · The Money · Interactive Tool</p>
+    <h1>🧮 STR Tax Savings Calculator</h1>
+    <p class="lede">Model your own Year-1 numbers using the same mechanics from <a href="../modules/05-cost-segregation-bonus-depreciation.html">Module 5</a> and <a href="../modules/06-case-study-numbers.html">Module 6</a>. This is a simplified planning illustration, not a substitute for a real projection from your CPA.</p>
+
+    <div class="calc-grid">
+      <div>
+        <div class="calc-field">
+          <label for="price">Purchase price</label>
+          <input type="number" id="price" value="500000" min="0" step="1000">
+        </div>
+        <div class="calc-field">
+          <label for="landPct">Land value (% of purchase price)</label>
+          <input type="number" id="landPct" value="15" min="0" max="60" step="1">
+          <div class="calc-hint">Land is never depreciable. Typical range: 10–25%, varies a lot by market.</div>
+        </div>
+        <div class="calc-field">
+          <label for="costSegPct">Share of building basis reclassified by cost segregation (5/7/15-yr property)</label>
+          <input type="number" id="costSegPct" value="25" min="0" max="60" step="1">
+          <div class="calc-hint">Typical range: 20–35% for a furnished STR. See Module 5.</div>
+        </div>
+        <div class="calc-field">
+          <label for="bonusPct">Bonus depreciation rate</label>
+          <input type="number" id="bonusPct" value="100" min="0" max="100" step="1">
+          <div class="calc-hint">100% is current law (OBBBA, permanent, for property placed in service after Jan 19, 2025). Confirm with your CPA.</div>
+        </div>
+        <div class="calc-field">
+          <label for="noi">Net operating income before depreciation (annual)</label>
+          <input type="number" id="noi" value="13500" step="500">
+          <div class="calc-hint">Gross rental income minus all operating expenses (mortgage interest, taxes, insurance, cleaning, utilities, etc.) — can be negative.</div>
+        </div>
+        <div class="calc-field">
+          <label for="rate">Your marginal federal tax rate</label>
+          <select id="rate">
+            <option value="0.10">10%</option>
+            <option value="0.12">12%</option>
+            <option value="0.22">22%</option>
+            <option value="0.24" selected>24%</option>
+            <option value="0.32">32%</option>
+            <option value="0.35">35%</option>
+            <option value="0.37">37%</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="qualifies">Does the property pass the 7-day rule + material participation? (Modules 2–3)</label>
+          <select id="qualifies">
+            <option value="yes">Yes — loss is non-passive, usable now</option>
+            <option value="no">No — loss would be suspended (passive)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-results">
+        <h3>Estimated Year 1 result</h3>
+        <div class="calc-result-row"><span class="label">Land value (not depreciable)</span><span class="value" id="out-land">–</span></div>
+        <div class="calc-result-row"><span class="label">Depreciable building basis</span><span class="value" id="out-basis">–</span></div>
+        <div class="calc-result-row"><span class="label">Reclassified (bonus-eligible) basis</span><span class="value" id="out-reclass">–</span></div>
+        <div class="calc-result-row"><span class="label">Year 1 bonus depreciation</span><span class="value" id="out-bonus">–</span></div>
+        <div class="calc-result-row"><span class="label">Year 1 regular depreciation (27.5-yr bucket, unprorated)</span><span class="value" id="out-regular">–</span></div>
+        <div class="calc-result-row"><span class="label">Total Year 1 depreciation</span><span class="value" id="out-total-dep">–</span></div>
+        <div class="calc-result-row"><span class="label">Net income / (loss) after depreciation</span><span class="value" id="out-net">–</span></div>
+        <div class="calc-result-row big"><span class="label">Estimated federal tax savings</span><span class="value" id="out-savings">–</span></div>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-title">⚠️ What this calculator ignores</div>
+      <p>Mid-month/mid-quarter placed-in-service proration, state tax conformity (many states decouple from federal bonus depreciation), the Net Investment Income Tax, AMT, QBI phase-outs, and bracket-by-bracket (rather than flat-rate) tax computation. It is meant to illustrate the <em>mechanism</em> from Modules 5–6, not to produce a filing-ready number.</p>
+    </div>
+
+    <div class="page-actions"><a class="btn secondary" href="../modules/06-case-study-numbers.html">← Review the full worked example (Module 6)</a></div>
+
+    <footer class="site-footer">Educational content only — not tax, legal, or investment advice.</footer>
+  </main>
+</div>
+<script src="../js/nav-data.js"></script>
+<script src="../js/app.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+  function recalc() {
+    const price = parseFloat($("price").value) || 0;
+    const landPct = (parseFloat($("landPct").value) || 0) / 100;
+    const costSegPct = (parseFloat($("costSegPct").value) || 0) / 100;
+    const bonusPct = (parseFloat($("bonusPct").value) || 0) / 100;
+    const noi = parseFloat($("noi").value) || 0;
+    const rate = parseFloat($("rate").value) || 0;
+    const qualifies = $("qualifies").value === "yes";
+
+    const land = price * landPct;
+    const basis = Math.max(price - land, 0);
+    const reclass = basis * costSegPct;
+    const bonusDep = reclass * bonusPct;
+    const remaining = Math.max(basis - reclass, 0);
+    const regularDep = remaining / 27.5;
+    const totalDep = bonusDep + regularDep;
+    const net = noi - totalDep;
+
+    let savings = 0;
+    if (qualifies && net < 0) {
+      savings = Math.abs(net) * rate;
+    } else if (!qualifies) {
+      savings = 0;
+    } else if (net >= 0) {
+      savings = 0;
+    }
+
+    $("out-land").textContent = fmt(land);
+    $("out-basis").textContent = fmt(basis);
+    $("out-reclass").textContent = fmt(reclass);
+    $("out-bonus").textContent = fmt(bonusDep);
+    $("out-regular").textContent = fmt(regularDep);
+    $("out-total-dep").textContent = fmt(totalDep);
+    $("out-net").textContent = (net < 0 ? "(" + fmt(Math.abs(net)) + ")" : fmt(net));
+    $("out-savings").textContent = fmt(savings) + (qualifies ? "" : " (passive — suspended, not usable this year)");
+  }
+
+  ["price", "landPct", "costSegPct", "bonusPct", "noi", "rate", "qualifies"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", recalc);
+    document.getElementById(id).addEventListener("change", recalc);
+  });
+  document.addEventListener("DOMContentLoaded", recalc);
+  recalc();
+})();
+</script>
+</body>
+</html>
